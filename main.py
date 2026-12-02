@@ -2,9 +2,7 @@
 import jsonprocess
 import subprocess
 
-# todo call Jasmine's code
-
-# words = jsonprocess.file_path_to_tuple("It's me, It's Verity - Horror Skunx (song) [tVlKLpxyCBY].en.json3")
+words = jsonprocess.file_path_to_tuple("It's me, It's Verity - Horror Skunx (song) [tVlKLpxyCBY].en.json3")
 #
 # words = [
 #         (0.5, "a"),
@@ -15,24 +13,24 @@ import subprocess
 #     ]
 
 # ABCADECBFA
-words = [
-    (1,"A"),
-    (2,"B"),
-    (3,"C"),
-    (4,"A"),
-    (5,"D"),
-    (6,"E"),
-    (7,"C"),
-    (8,"B"),
-    (9,"F"),
-    (10,"A"),
-]
-        (1, "a"),
-        (2000, "b"),
-        (3000, "c"),
-        (4000, "a"),
-        (5000, "c")
-    ]
+# words = [
+#     (1,"A"),
+#     (2,"B"),
+#     (3,"C"),
+#     (4,"A"),
+#     (5,"D"),
+#     (6,"E"),
+#     (7,"C"),
+#     (8,"B"),
+#     (9,"F"),
+#     (10,"A"),
+# ]
+    #     (1, "a"),
+    #     (2000, "b"),
+    #     (3000, "c"),
+    #     (4000, "a"),
+    #     (5000, "c")
+    # ]
 
 def wordsToLoopOne(words, endTime):
     lastOcur = {}
@@ -88,7 +86,7 @@ def wordsToLoopTwice(words, endTime):
             # splices.append((prevOccuranceMap[i][0], prevOccuranceMap.keys()[i][1]))
     return splices
 
-print(wordsToLoopTwice(words, 20))
+# print(wordsToLoopTwice(words, 20))
 
 # FFMPEG command to use: ffmpeg -i <input> -/filter_complex filters.txt output.mp4
 def ffmpegSplicerCommandGenerator(segments, filename = "filters.txt", VIDEO = True, AUDIO = True):
