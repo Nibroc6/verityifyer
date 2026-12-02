@@ -12,7 +12,7 @@ words = file_path_to_tuple(r"C:\Users\corbi\Documents\MovieDownloader\It's me, I
         (5000, "c")
     ]
     """
-    
+
 def wordsToLoopOne(words, endTime):
     lastOcur = {}
     segments = []
@@ -28,12 +28,52 @@ def wordsToLoopOne(words, endTime):
     #segments.append((segStart, endTime))
     
     return segments
-    
+
+
+# timestamp, word
+# this is n squared but could easily be made O(n) if i wasnt an idiot
+def wordsToLoopTwice(words, endTime):
+    prevOccuranceMapFirst = [] # tuple, previous tuple
+    prevOccurenceMapPrevious = []
+    lastOccur = {} # item: item tuple
+
+    for item in words:
+        # print(item)
+        if item[1] in lastOccur:
+            prevOccuranceMapFirst.append(item)
+            prevOccurenceMapPrevious.append(lastOccur[item[1]])
+        lastOccur[item[1]] = item
+
+    used = []
+    splices = []
+    i = 0
+    while i < len(prevOccuranceMapFirst):
+        # print(i)
+        # print(used)
+        if len(used) == i:
+            # print("APPEND\n")
+            used.append(False)
+        if used[i] == False:
+            # print(prevOccurenceMapPrevious[i], prevOccuranceMapFirst[i])
+            splices.append((prevOccurenceMapPrevious[i][0], prevOccuranceMapFirst[i][0]))
+            used[i] = True
+            try:
+                i = prevOccuranceMapFirst.index(prevOccuranceMapFirst[i][0],0,i)
+            except ValueError:
+                i = -1
+        else:
+            used[i] = False
+        i += 1
+            # splices.append((prevOccuranceMap[i][0], prevOccuranceMap.keys()[i][1]))
+    return splices
+
+# print(wordsToLoopTwice(words, 20))
+
 # FFMPEG command to use: ffmpeg -i <input> -/filter_complex filters.txt output.mp4
 # ffmpeg -f concat -safe 0 -i segments.txt -c:v libx264 -preset fast -crf 20 -c:a aac outputV2.mp4
 def ffmpegSplicerCommandGenerator(segments, filename = "segments.txt", vfile = r"C:\Users\corbi\Documents\MovieDownloader\verity.webm", VIDEO = True, AUDIO = True):
     text = ""
-    
+
     for seg, num in zip(segments, range(len(segments))):
         # text += f"file '{vfile}'\ninpoint {seg[0]/1000}\noutpoint {seg[1]/1000}\n"
 
@@ -41,7 +81,7 @@ def ffmpegSplicerCommandGenerator(segments, filename = "segments.txt", vfile = r
             text += f"[0:v]trim={seg[0]/1000}:{seg[1]/1000},setpts=PTS-STARTPTS[v{num}];\n"
         if AUDIO:
             text += f"[0:a]atrim={seg[0]/1000}:{seg[1]/1000},asetpts=PTS-STARTPTS[a{num}];\n";
-            
+
     text += "".join([f"[v{n}][a{n}]" for n in range(len(segments))])+f"concat=n={len(segments)}:v=1:a=1"
 
     with open(filename, "w", encoding="utf-8") as file:
