@@ -1,14 +1,32 @@
 # import JSONProcess
+import jsonprocess
 import subprocess
 
 # todo call Jasmine's code
+
+# words = jsonprocess.file_path_to_tuple("It's me, It's Verity - Horror Skunx (song) [tVlKLpxyCBY].en.json3")
+#
+# words = [
+#         (0.5, "a"),
+#         (1, "b"),
+#         (2, "c"),
+#         (3, "a"),
+#         (4, "c")
+#     ]
+
+# ABCADECBFA
 words = [
-        (0.5, "a"),
-        (1, "b"),
-        (2, "c"),
-        (3, "a"),
-        (4, "c")
-    ]
+    (1,"A"),
+    (2,"B"),
+    (3,"C"),
+    (4,"A"),
+    (5,"D"),
+    (6,"E"),
+    (7,"C"),
+    (8,"B"),
+    (9,"F"),
+    (10,"A"),
+]
     
 def wordsToLoopOne(words, endTime):
     lastOcur = {}
@@ -25,5 +43,43 @@ def wordsToLoopOne(words, endTime):
     segments.append((segStart, endTime))
     
     return segments
-    
-print(wordsToLoopOne(words, 20))
+
+
+# timestamp, word
+# this is n squared but could easily be made O(n) if i wasnt an idiot
+def wordsToLoopTwice(words, endTime):
+    prevOccuranceMapFirst = [] # tuple, previous tuple
+    prevOccurenceMapPrevious = []
+    lastOccur = {} # item: item tuple
+
+    for item in words:
+        # print(item)
+        if item[1] in lastOccur:
+            prevOccuranceMapFirst.append(item)
+            prevOccurenceMapPrevious.append(lastOccur[item[1]])
+        lastOccur[item[1]] = item
+
+    used = []
+    splices = []
+    i = 0
+    while i < len(prevOccuranceMapFirst):
+        # print(i)
+        # print(used)
+        if len(used) == i:
+            # print("APPEND\n")
+            used.append(False)
+        if used[i] == False:
+            # print(prevOccurenceMapPrevious[i], prevOccuranceMapFirst[i])
+            splices.append((prevOccurenceMapPrevious[i][0], prevOccuranceMapFirst[i][0]))
+            used[i] = True
+            try:
+                i = prevOccuranceMapFirst.index(prevOccuranceMapFirst[i][0],0,i)
+            except ValueError:
+                i = -1
+        else:
+            used[i] = False
+        i += 1
+            # splices.append((prevOccuranceMap[i][0], prevOccuranceMap.keys()[i][1]))
+    return splices
+
+print(wordsToLoopTwice(words, 20))

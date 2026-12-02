@@ -29,7 +29,7 @@ def file_path_to_tuple(filepath):
                     word = clean_word(s["utf8"])
                     time = start+plus
                     if len(word)>0 and (word[0] != "["):
-                        print(word, " at ", time)
+                        # print(word, " at ", time)
                         final_words.append((time, word))
 
     return(final_words)
