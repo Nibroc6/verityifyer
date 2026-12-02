@@ -1,1 +1,4 @@
 yt-dlp --write-auto-subs --sub-langs en --sub-format "json3" --js-runtimes node --cookies-from-browser firefox "https://www.youtube.com/watch?v=tVlKLpxyCBY"
+
+scale down:
+ffmpeg -hwaccel auto -i <input> -vf "scale=360:-2" -preset ultrafast -c:a copy <output>
