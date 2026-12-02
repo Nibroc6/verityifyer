@@ -71,14 +71,17 @@ def wordsToLoopTwice(words, endTime):
 
 # FFMPEG command to use: ffmpeg -i <input> -/filter_complex filters.txt output.mp4
 # ffmpeg -f concat -safe 0 -i segments.txt -c:v libx264 -preset fast -crf 20 -c:a aac outputV2.mp4
+
+# FAST - USE THIS: ffmpeg -i <input> -/filter_complex filters.txt --c:v libx264 -preset ultrafast -crf 26 -c:a aac -b:a 96k output.mp4
+
 def ffmpegSplicerCommandGenerator(segments, filename = "segments.txt", vfile = r"C:\Users\corbi\Documents\MovieDownloader\verity.webm", VIDEO = True, AUDIO = True):
-    text = ""
+    text = "[0:v]scale=-2:360[scaled];\n" #edit this to change the output scale
 
     for seg, num in zip(segments, range(len(segments))):
         # text += f"file '{vfile}'\ninpoint {seg[0]/1000}\noutpoint {seg[1]/1000}\n"
 
         if VIDEO:
-            text += f"[0:v]trim={seg[0]/1000}:{seg[1]/1000},setpts=PTS-STARTPTS[v{num}];\n"
+            text += f"[scaled]trim={seg[0]/1000}:{seg[1]/1000},setpts=PTS-STARTPTS[v{num}];\n"
         if AUDIO:
             text += f"[0:a]atrim={seg[0]/1000}:{seg[1]/1000},asetpts=PTS-STARTPTS[a{num}];\n";
 

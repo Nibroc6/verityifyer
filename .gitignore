@@ -180,6 +180,5 @@ cython_debug/
 .cursorignore
 .cursorindexingignore
 filters.txt
-output.mp4
-outputV2.mp4
+*.mp4
 segments.txt
