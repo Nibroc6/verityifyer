@@ -1,29 +1,37 @@
 from jsonprocess import file_path_to_tuple
 import subprocess
 
-# todo call Jasmine's code
-words = file_path_to_tuple(r"C:\Users\corbi\Documents\MovieDownloader\It's me, It's Verity - Horror Skunx (song) [tVlKLpxyCBY].en.json3")
-
+# [a21ack@a21ack ~]$ yt-dlp --write-auto-subs --skip-download --sub-format json3 --sub-langs en "https://www.youtube.com/watch?v=tVlKLpxyCBY"
 """[
         (1, "a"),
         (2000, "b"),
         (3000, "c"),
         (4000, "a"),
         (5000, "c")
-    ]
-    """
+    ]"""
 
-def wordsToLoopOne(words, endTime):
+# TODO time limit option by tracking frames
+# TODO automatic yt-dlp downloader
+# TODO allow adding already downloaded mp4/subtitles
+# TODO quality settings
+
+def wordsToLoopOne(words, endTime, maxlen=0):
     lastOcur = {}
     segments = []
     segStart = 0
+    length = 0
+    maxlen = maxlen
     
     for time, word in words:
         if word in lastOcur:
             segments.append((segStart, time))
+            length += time-segStart
+            # print(length)
             segStart = lastOcur[word]
             
         lastOcur[word] = time
+        if length > maxlen != 0:
+            break
         
     #segments.append((segStart, endTime))
     
@@ -31,41 +39,50 @@ def wordsToLoopOne(words, endTime):
 
 
 # timestamp, word
-# this is n squared but could easily be made O(n) if i wasnt an idiot
+# TODO this is n squared but could easily be made O(n) if i wasnt an idiot
+# TODO this frick dont work im just an idiot
 def wordsToLoopTwice(words, endTime):
-    prevOccuranceMapFirst = [] # tuple, previous tuple
-    prevOccurenceMapPrevious = []
-    lastOccur = {} # item: item tuple
-
-    for item in words:
-        # print(item)
-        if item[1] in lastOccur:
-            prevOccuranceMapFirst.append(item)
-            prevOccurenceMapPrevious.append(lastOccur[item[1]])
-        lastOccur[item[1]] = item
-
-    used = []
-    splices = []
-    i = 0
-    while i < len(prevOccuranceMapFirst):
-        # print(i)
-        # print(used)
-        if len(used) == i:
-            # print("APPEND\n")
-            used.append(False)
-        if used[i] == False:
-            # print(prevOccurenceMapPrevious[i], prevOccuranceMapFirst[i])
-            splices.append((prevOccurenceMapPrevious[i][0], prevOccuranceMapFirst[i][0]))
-            used[i] = True
-            try:
-                i = prevOccuranceMapFirst.index(prevOccuranceMapFirst[i][0],0,i)
-            except ValueError:
-                i = -1
-        else:
-            used[i] = False
-        i += 1
-            # splices.append((prevOccuranceMap[i][0], prevOccuranceMap.keys()[i][1]))
-    return splices
+    return []
+    #
+    # prevOccuranceMapFirst = [] # tuple, previous tuple
+    # prevOccurenceMapPrevious = []
+    # lastOccur = {} # item: item tuple
+    #
+    # for item in words:
+    #     # print(item)
+    #     if item[1] in lastOccur:
+    #         prevOccuranceMapFirst.append(item)
+    #         prevOccurenceMapPrevious.append(lastOccur[item[1]])
+    #     lastOccur[item[1]] = item
+    #
+    # # splices = []
+    # # for i in range(len(prevOccurenceMapPrevious)):
+    # #     splices = splices + [(prevOccurenceMapPrevious[i][0],prevOccuranceMapFirst[i][0])] + splices
+    #
+    # used = []
+    # splices = []
+    # i = 0
+    # while i < len(prevOccuranceMapFirst):
+    #     print(i)
+    #     # print(i)
+    #     # print(used)
+    #     if len(used) == i:
+    #         # print("APPEND\n")
+    #         used.append(False)
+    #     if used[i] == False:
+    #         # print(prevOccurenceMapPrevious[i], prevOccuranceMapFirst[i])
+    #         splices.append((prevOccurenceMapPrevious[i][0], prevOccuranceMapFirst[i][0]))
+    #         used[i] = True
+    #         try:
+    #             i = prevOccuranceMapFirst.index(prevOccuranceMapFirst[i][0],0,i)
+    #         except ValueError:
+    #             i = -1
+    #     else:
+    #         used[i] = False
+    #     i += 1
+    #         # splices.append((prevOccuranceMap[i][0], prevOccuranceMap.keys()[i][1]))
+    # print(splices)
+    # return splices
 
 # print(wordsToLoopTwice(words, 20))
 
@@ -90,8 +107,29 @@ def ffmpegSplicerCommandGenerator(segments, filename = "filters.txt", vfile = r"
     with open(filename, "w", encoding="utf-8") as file:
         file.write(text)
 
+words = file_path_to_tuple(r"hi.json3")
 
-segments = wordsToLoopOne(words, 10000)
+# words = [
+#     (1,"A"),
+# (2,"A"),
+# (3,"B"),
+# (4,"B"),
+# (5,"C"),
+# (6,"C"),
+
+    # (1,"A"),
+    # (1.5,"A"),
+    # (2,"B"),
+    # (3,"C"),
+    # (4,"A"),
+    # (5,"D"),
+    # (6,"E"),
+    # (7,"C"),
+    # (8,"B"),
+    # (9,"F"),
+    # (10,"A"),
+# ]
+segments = wordsToLoopOne(words, 180000)
 ffmpegSplicerCommandGenerator(segments)
 print(f"video will be {sum([s[1]-s[0] for s in segments])/1000} seconds long")
 print(segments)
