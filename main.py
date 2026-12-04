@@ -99,8 +99,8 @@ def ffmpegSplicerCommandGenerator(segments, filename = "filters.txt", vfile = r"
     with open(filename, "w", encoding="utf-8") as file:
         file.write(text)
 
-words = file_path_to_tuple(r"It's me, It's Verity - Horror Skunx (song) [tVlKLpxyCBY].en.json3")
-segments = wordsToLoopTwice(words, 180000, 5*60*1000)
+words = [(x[0]+2000,x[1]) for x in file_path_to_tuple(r"C:\Users\corbi\Documents\MovieDownloader\thefox.lrc")]
+segments = wordsToLoopOne(words, (3*60+43)*1000, 30*60*1000)
 ffmpegSplicerCommandGenerator(segments)
 print(f"video will be {sum([s[1]-s[0] for s in segments])/1000} seconds long")
 print(segments)
